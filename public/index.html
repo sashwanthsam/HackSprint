@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TactiBraille Cloud & Device Hub</title>
+  <meta name="description" content="Full-Stack Tactile Glove Management, Real-Time Braille Simulation & Deafblind Communication Hub">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- ==========================================
+         TOP HEADER & CLOUD TELEMETRY STATUS
+         ========================================== -->
+    <header class="header-card">
+      <div class="brand-section">
+        <div class="brand-icon">⠞⠃</div>
+        <div class="brand-info">
+          <h1>
+            TactiBraille Cloud & Device Hub
+            <span class="badge badge-ws" id="wsStatusBadge">WS: CONNECTING</span>
+          </h1>
+          <p>Full-Stack Tactile Access Platform for Deafblind Communication & Device Management</p>
+        </div>
+      </div>
+
+      <!-- Cloud Telemetry Chips -->
+      <div class="header-status-group">
+        <div class="status-chip" title="Active Wearable Glove">
+          <span class="status-dot" id="deviceStatusDot"></span>
+          <span>GLOVE: <strong id="headerDeviceName">TB-GLV-2408</strong></span>
+        </div>
+        <div class="status-chip" title="Hardware Battery Level">
+          <span>BAT: <strong id="headerBatteryVal">94% (3.92V)</strong></span>
+        </div>
+        <div class="status-chip" title="Haptic Motor Driver">
+          <span>DRIVER: <strong>DRV2605L (I2C)</strong></span>
+        </div>
+      </div>
+
+      <!-- Actions (Audio, Theme, API docs) -->
+      <div class="header-actions-group">
+        <select id="themeSelect" class="theme-dropdown" aria-label="Visual Theme">
+          <option value="cyan">Cyber Cyan</option>
+          <option value="amber">Neon Amber</option>
+          <option value="emerald">Matrix Emerald</option>
+          <option value="high-contrast">High Contrast (Yellow/Black)</option>
+        </select>
+        
+        <button id="audioToggleBtn" class="icon-btn active" title="Toggle Tactile Audio Buzz Feedback">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         NAVIGATION TABS
+         ========================================== -->
+    <nav class="tabs-nav" role="tablist">
+      <button class="tab-btn active" data-tab="simulator">
+        <span>⚡</span>
+        <span>Live Simulator & Pipeline</span>
+      </button>
+      <button class="tab-btn" data-tab="history">
+        <span>📚</span>
+        <span>Translation Cloud History</span>
+      </button>
+      <button class="tab-btn" data-tab="device-hub">
+        <span>🎛️</span>
+        <span>Device Hub & Calibration</span>
+      </button>
+      <button class="tab-btn" data-tab="studio">
+        <span>✨</span>
+        <span>Haptic Pattern Studio</span>
+      </button>
+      <button class="tab-btn" data-tab="messenger">
+        <span>💬</span>
+        <span>Two-Way Live Messenger</span>
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <span>⚙️</span>
+        <span>User Preferences</span>
+      </button>
+    </nav>
+
+    <!-- ==========================================================================
+         TAB 1: LIVE SIMULATOR & PIPELINE
+         ========================================================================== -->
+    <div id="tab-simulator" class="tab-content-panel active">
+      
+      <div class="panel-grid">
+        
+        <!-- Left Column: Feed, Input & Pipeline -->
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          
+          <!-- Input Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i>📥</i> Content Feed Source</h2>
+              <span id="activeFeedBadge" class="badge">Live Speech Feed</span>
+            </div>
+
+            <!-- Feed Selector -->
+            <div class="feed-chips-grid">
+              <button class="feed-chip-btn active" data-feed="speech">
+                <span>🎙️</span><span>Live Speech</span>
+              </button>
+              <button class="feed-chip-btn" data-feed="books">
+                <span>📚</span><span>Books</span>
+              </button>
+              <button class="feed-chip-btn" data-feed="podcasts">
+                <span>🎧</span><span>Podcasts</span>
+              </button>
+              <button class="feed-chip-btn" data-feed="documents">
+                <span>📄</span><span>Documents</span>
+              </button>
+              <button class="feed-chip-btn" data-feed="notifications">
+                <span>🔔</span><span>Notifications</span>
+              </button>
+            </div>
+
+            <!-- Quick Presets -->
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <span style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">
+                Quick Samples for <span id="presetContextLabel" style="color: var(--tactile-active);">Live Speech</span>:
+              </span>
+              <div id="samplePresetsRow" class="sample-presets-row"></div>
+            </div>
+
+            <!-- Speech to Text Mic -->
+            <div id="voiceInputBanner" style="background: rgba(0, 245, 160, 0.08); border: 1px dashed var(--accent-emerald); border-radius: var(--radius-md); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+              <div style="font-size: 0.82rem; color: var(--accent-emerald); display: flex; align-items: center; gap: 6px;">
+                <span>🎙️</span>
+                <span id="voiceStatusLabel">Microphone Speech-to-Text Ready</span>
+              </div>
+              <button id="micToggleBtn" class="btn-secondary" style="border-color: var(--accent-emerald); color: var(--accent-emerald);">
+                🎤 Start Listening
+              </button>
+            </div>
+
+            <!-- Text Input -->
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <textarea id="textInput" class="tactile-textarea" placeholder="Type text to simulate tactile Braille actuation...">Hello, welcome to TactiBraille!</textarea>
+              <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-muted);">
+                <div><span id="charCount">32</span> chars · <span id="wordCount">4</span> words</div>
+                <div>Est. Duration: <strong id="estDuration">14.4s</strong></div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; gap: 6px;">
+                <button id="clearInputBtn" class="btn-secondary">🗑️ Clear</button>
+                <button id="saveToCloudBtn" class="btn-secondary" title="Save current translation to database">💾 Save to History</button>
+              </div>
+              <button id="simulateBtn" class="btn-primary">⚡ Translate & Simulate</button>
+            </div>
+          </div>
+
+          <!-- 4-Stage Pipeline Tracker Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i>📊</i> Pipeline Output Feed</h2>
+              <span class="status-chip">Active: <strong id="pipelineStatusChar">H</strong></span>
+            </div>
+
+            <div class="pipeline-steps-grid">
+              <div class="step-card active-stage">
+                <div class="step-badge">1. Input Text</div>
+                <div class="step-title" style="font-size: 0.75rem; color: var(--text-secondary);">Source Char</div>
+                <div id="pipeStageChar" class="step-value-box" style="font-size: 1.4rem; font-weight: 700; color: var(--tactile-active);">H</div>
+              </div>
+              <div class="step-card active-stage">
+                <div class="step-badge">2. Breakout</div>
+                <div class="step-title" style="font-size: 0.75rem; color: var(--text-secondary);">Unicode & Dots</div>
+                <div class="step-value-box">
+                  <span id="pipeBrailleGlyph" style="font-size: 1.3rem; color: var(--accent-amber); margin-right: 6px;">⠓</span>
+                  <span id="pipeDotsArray">[1, 2, 5]</span>
+                </div>
+              </div>
+              <div class="step-card active-stage">
+                <div class="step-badge">3. 6-Dot Encoding</div>
+                <div class="step-title" style="font-size: 0.75rem; color: var(--text-secondary);">Binary Byte</div>
+                <div id="pipeBinaryByte" class="step-value-box">0b010011</div>
+              </div>
+              <div class="step-card active-stage">
+                <div class="step-badge">4. ESP32 Command</div>
+                <div class="step-title" style="font-size: 0.75rem; color: var(--text-secondary);">Hex Frame</div>
+                <div id="pipeHexFrame" class="step-value-box" style="font-size: 0.72rem;">[0xAA 0x01 0x13]</div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary);">
+                <span>Live Sequence Stream:</span>
+                <span id="streamProgressLabel">Frame 1 / 32</span>
+              </div>
+              <div id="tokenStreamBox" class="token-stream-wrapper"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: 6-Dot Cell, Glove Diagram, Waveform, Controls -->
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          
+          <!-- 6-Actuator Glove Visualizer Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i>⚡</i> 6-Actuator Glove Visualizer</h2>
+              <span class="status-chip">Pattern: <strong id="activeGlyphDisplay">⠓</strong></span>
+            </div>
+
+            <div class="actuator-dual-display">
+              <!-- 6-Dot Tactile Cell Housing -->
+              <div class="braille-cell-housing">
+                <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                  <span>Tactile Cell</span>
+                  <span id="activeDotsLabel">Dots: 1, 2, 5</span>
+                </div>
+
+                <div class="braille-grid-6dot" id="brailleCellGrid">
+                  <!-- Dot 1 -->
+                  <div class="tactile-dot-node" id="dotNode1" data-dot="1" title="Dot 1 (M1: Index Tip)">
+                    <span class="node-dot-num">1</span>
+                    <div class="node-inner-core"></div>
+                    <span class="node-motor-id">M1</span>
+                    <span class="node-pwm-badge" id="pwmBadge1">0%</span>
+                  </div>
+                  <!-- Dot 4 -->
+                  <div class="tactile-dot-node" id="dotNode4" data-dot="4" title="Dot 4 (M4: Middle Tip)">
+                    <span class="node-dot-num">4</span>
+                    <div class="node-inner-core"></div>
+                    <span class="node-motor-id">M4</span>
+                    <span class="node-pwm-badge" id="pwmBadge4">0%</span>
+                  </div>
+                  <!-- Dot 2 -->
+                  <div class="tactile-dot-node" id="dotNode2" data-dot="2" title="Dot 2 (M2: Index Mid)">
+                    <span class="node-dot-num">2</span>
+                    <div class="node-inner-core"></div>
+                    <span class="node-motor-id">M2</span>
+                    <span class="node-pwm-badge" id="pwmBadge2">0%</span>
+                  </div>
+                  <!-- Dot 5 -->
+                  <div class="tactile-dot-node" id="dotNode5" data-dot="5" title="Dot 5 (M5: Middle Mid)">
+                    <span class="node-dot-num">5</span>
+                    <div class="node-inner-core"></div>
+                    <span class="node-motor-id">M5</span>
+                    <span class="node-pwm-badge" id="pwmBadge5">0%</span>
+                  </div>
+                  <!-- Dot 3 -->
+                  <div class="tactile-dot-node" id="dotNode3" data-dot="3" title="Dot 3 (M3: Index Base)">
+                    <span class="node-dot-num">3</span>
+                    <div class="node-inner-core"></div>
+                    <span class="node-motor-id">M3</span>
+                    <span class="node-pwm-badge" id="pwmBadge3">0%</span>
+                  </div>
+                  <!-- Dot 6 -->
+                  <div class="tactile-dot-node" id="dotNode6" data-dot="6" title="Dot 6 (M6: Middle Base)">
+                    <span class="node-dot-num">6</span>
+                    <div class="node-inner-core"></div>
+                    <span class="node-motor-id">M6</span>
+                    <span class="node-pwm-badge" id="pwmBadge6">0%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wearable Glove Schematic -->
+              <div class="glove-housing">
+                <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+                  <span>Wearable Glove</span>
+                  <span>Anatomy</span>
+                </div>
+                <div class="glove-svg-container">
+                  <svg class="glove-svg" viewBox="0 0 220 280">
+                    <path d="M 30,240 L 30,170 C 25,150 15,130 18,105 C 20,85 32,85 36,105 L 42,145 L 46,65 C 47,45 61,45 64,65 L 68,140 L 76,40 C 78,20 92,20 95,40 L 98,140 L 106,55 C 108,35 122,35 125,55 L 128,145 L 136,85 C 138,68 150,68 152,85 L 155,160 C 158,190 155,240 155,240 Z" fill="#0c1424" stroke="#253556" stroke-width="2.5" />
+                    <rect x="25" y="235" width="135" height="35" rx="6" fill="#131d35" stroke="#334155" stroke-width="2" />
+                    <text x="92" y="256" fill="#64748b" font-size="9" font-family="monospace" text-anchor="middle">TACTIBRAILLE</text>
+                    <!-- Nodes -->
+                    <circle id="gloveNode1" class="glove-actuator-indicator" cx="58" cy="70" r="9" />
+                    <text x="58" y="73" fill="#cbd5e1" font-size="8" font-family="monospace" text-anchor="middle" pointer-events="none">M1</text>
+                    <circle id="gloveNode2" class="glove-actuator-indicator" cx="58" cy="115" r="9" />
+                    <text x="58" y="118" fill="#cbd5e1" font-size="8" font-family="monospace" text-anchor="middle" pointer-events="none">M2</text>
+                    <circle id="gloveNode3" class="glove-actuator-indicator" cx="62" cy="165" r="9" />
+                    <text x="62" y="168" fill="#cbd5e1" font-size="8" font-family="monospace" text-anchor="middle" pointer-events="none">M3</text>
+                    <circle id="gloveNode4" class="glove-actuator-indicator" cx="86" cy="48" r="9" />
+                    <text x="86" y="51" fill="#cbd5e1" font-size="8" font-family="monospace" text-anchor="middle" pointer-events="none">M4</text>
+                    <circle id="gloveNode5" class="glove-actuator-indicator" cx="86" cy="98" r="9" />
+                    <text x="86" y="101" fill="#cbd5e1" font-size="8" font-family="monospace" text-anchor="middle" pointer-events="none">M5</text>
+                    <circle id="gloveNode6" class="glove-actuator-indicator" cx="86" cy="155" r="9" />
+                    <text x="86" y="158" fill="#cbd5e1" font-size="8" font-family="monospace" text-anchor="middle" pointer-events="none">M6</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Waveform Canvas -->
+            <div style="background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px 14px; display: flex; flex-direction: column; gap: 4px;">
+              <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary);">
+                <span>Haptic Actuation Waveform (240Hz ERM/LRA)</span>
+                <span id="waveformTelemetry">0.0V · 0 mA</span>
+              </div>
+              <canvas id="waveformCanvas" class="waveform-canvas" width="400" height="50"></canvas>
+            </div>
+          </div>
+
+          <!-- Playback Controls Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><i>🎛️</i> Playback & Timing Controls</h2>
+              <span id="playbackStateBadge" class="badge badge-amber">READY</span>
+            </div>
+
+            <!-- Progress Scrubber -->
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-secondary);">
+                <span id="scrubberPos">Char 0 / 0</span>
+                <span id="scrubberTime">00:00 / 00:00</span>
+              </div>
+              <div id="progressTrack" style="width: 100%; height: 8px; background: var(--bg-primary); border-radius: var(--radius-full); cursor: pointer; border: 1px solid var(--border-subtle); overflow: hidden;">
+                <div id="progressFill" style="height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-amber)); border-radius: var(--radius-full); transition: width 0.1s linear;"></div>
+              </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="playback-btn-row">
+              <button id="btnReset" class="transport-btn" title="Reset">⏮️</button>
+              <button id="btnStepBack" class="transport-btn" title="Previous">⏪</button>
+              <button id="btnPlayPause" class="transport-btn btn-play-main" title="Play / Pause">▶️</button>
+              <button id="btnStepForward" class="transport-btn" title="Next">⏩</button>
+              <button id="btnLoop" class="transport-btn" title="Loop">🔁</button>
+            </div>
+
+            <!-- Sliders -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-secondary); font-weight: 600;">
+                  <span>Interval Speed:</span>
+                  <span id="speedValLabel" style="color: var(--tactile-active); font-family: var(--font-mono);">450 ms</span>
+                </div>
+                <input id="speedSlider" type="range" min="150" max="1500" step="25" value="450" style="width: 100%;">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-secondary); font-weight: 600;">
+                  <span>Intensity (PWM):</span>
+                  <span id="intensityValLabel" style="color: var(--tactile-active); font-family: var(--font-mono);">100% (3.3V)</span>
+                </div>
+                <input id="intensitySlider" type="range" min="20" max="100" step="5" value="100" style="width: 100%;">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Reverse Communication Channel (Bottom Section of Simulator) -->
+      <div class="card" style="background: linear-gradient(135deg, var(--bg-secondary) 0%, #151d38 100%);">
+        <div class="card-header">
+          <h2 class="card-title" style="color: var(--accent-amber);"><i>✋</i> Simulate Glove Input (Reverse Tactile-to-Speech Channel)</h2>
+          <span class="badge badge-amber">Perkins 6-Key Chord Mode</span>
+        </div>
+        <p style="font-size: 0.84rem; color: var(--text-secondary);">
+          Simulate how a deafblind user wearing the glove types Braille chords using the 6 fingertip switches. Use keys (<strong>S, D, F</strong> for Left Dots 3, 2, 1 and <strong>J, K, L</strong> for Right Dots 4, 5, 6).
+        </p>
+
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; background: var(--bg-card); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+          <div class="perkins-keys-arch">
+            <button class="perkins-key-btn dot-3" data-dot="3" id="perkinsKey3">
+              <span style="font-size: 0.65rem; color: var(--text-muted);">S</span>
+              <div class="key-dot-circle"></div>
+              <span style="font-size: 0.72rem; font-weight: 700;">Dot 3</span>
+            </button>
+            <button class="perkins-key-btn dot-2" data-dot="2" id="perkinsKey2">
+              <span style="font-size: 0.65rem; color: var(--text-muted);">D</span>
+              <div class="key-dot-circle"></div>
+              <span style="font-size: 0.72rem; font-weight: 700;">Dot 2</span>
+            </button>
+            <button class="perkins-key-btn dot-1" data-dot="1" id="perkinsKey1">
+              <span style="font-size: 0.65rem; color: var(--text-muted);">F</span>
+              <div class="key-dot-circle"></div>
+              <span style="font-size: 0.72rem; font-weight: 700;">Dot 1</span>
+            </button>
+            <button class="perkins-key-btn dot-4" data-dot="4" id="perkinsKey4">
+              <span style="font-size: 0.65rem; color: var(--text-muted);">J</span>
+              <div class="key-dot-circle"></div>
+              <span style="font-size: 0.72rem; font-weight: 700;">Dot 4</span>
+            </button>
+            <button class="perkins-key-btn dot-5" data-dot="5" id="perkinsKey5">
+              <span style="font-size: 0.65rem; color: var(--text-muted);">K</span>
+              <div class="key-dot-circle"></div>
+              <span style="font-size: 0.72rem; font-weight: 700;">Dot 5</span>
+            </button>
+            <button class="perkins-key-btn dot-6" data-dot="6" id="perkinsKey6">
+              <span style="font-size: 0.65rem; color: var(--text-muted);">L</span>
+              <div class="key-dot-circle"></div>
+              <span style="font-size: 0.72rem; font-weight: 700;">Dot 6</span>
+            </button>
+          </div>
+          <button id="perkinsSpaceBtn" class="btn-secondary" style="width: 280px; justify-content: center;">
+            ␣ Space Bar [Space]
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 160px 1fr; gap: 14px;">
+          <div style="background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+            <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--accent-amber);">Active Chord</span>
+            <div id="chordGlyph" style="font-size: 2.2rem; color: var(--accent-amber);">⠀</div>
+            <div id="chordDecodedChar" style="font-size: 1.4rem; font-weight: 700; color: #fff;">--</div>
+          </div>
+          <div style="background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;">
+            <div style="font-size: 0.78rem; color: var(--text-secondary);">Composed Message Transcript:</div>
+            <div id="reverseTranscript" style="font-size: 1.1rem; font-weight: 600; color: #fff; min-height: 38px;">
+              <span style="color: var(--text-muted); font-style: italic;">Typed glove text appears here...</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+              <div style="display: flex; gap: 6px;">
+                <button id="btnCommitChord" class="btn-secondary">↵ Commit [Enter]</button>
+                <button id="btnReverseBackspace" class="btn-secondary">⌫ Backspace</button>
+                <button id="btnReverseClear" class="btn-secondary">🗑️ Clear</button>
+              </div>
+              <button id="btnSpeakReverse" class="btn-primary" style="background: linear-gradient(135deg, var(--accent-amber), #ff8800);">
+                🔊 Speak Aloud (TTS)
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ==========================================================================
+         TAB 2: TRANSLATION CLOUD HISTORY
+         ========================================================================== -->
+    <div id="tab-history" class="tab-content-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i>📚</i> Translation Cloud Database</h2>
+          <div style="display: flex; gap: 8px;">
+            <button id="refreshHistoryBtn" class="btn-secondary">🔄 Refresh</button>
+            <button id="clearAllHistoryBtn" class="btn-danger">🗑️ Clear All History</button>
+          </div>
+        </div>
+
+        <div class="history-controls-bar">
+          <input type="text" id="historySearchInput" class="search-input" placeholder="🔍 Search translation history by text...">
+          <div style="display: flex; gap: 6px;">
+            <button class="btn-secondary history-filter-btn active" data-filter="all">All</button>
+            <button class="btn-secondary history-filter-btn" data-filter="speech">Speech</button>
+            <button class="btn-secondary history-filter-btn" data-filter="books">Books</button>
+            <button class="btn-secondary history-filter-btn" data-filter="documents">Documents</button>
+            <button class="btn-secondary history-filter-btn" data-filter="notifications">Notifications</button>
+          </div>
+        </div>
+
+        <div class="history-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Context Feed</th>
+                <th>Source Text</th>
+                <th>Braille Unicode</th>
+                <th>Length</th>
+                <th>Est Duration</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- Dynamically populated from REST API -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         TAB 3: DEVICE HUB & HARDWARE CALIBRATION
+         ========================================================================== -->
+    <div id="tab-device-hub" class="tab-content-panel">
+      <div class="device-dashboard-grid">
+        
+        <!-- Glove Telemetry Overview -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i>🎛️</i> Wearable Glove Hardware Profile</h2>
+            <span class="badge badge-ws">ONLINE</span>
+          </div>
+
+          <div class="telemetry-metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label">Battery Level</span>
+              <span class="metric-value emerald" id="devBatteryMetric">94%</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Voltage: 3.92V LiPo</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Board Temp</span>
+              <span class="metric-value" id="devTempMetric">31.4°C</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Normal operating range</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Wireless RSSI</span>
+              <span class="metric-value emerald">-48 dBm</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">ESP-NOW / BLE 5.2</span>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; font-family: var(--font-mono); font-size: 0.8rem;">
+            <div><strong>Device Model:</strong> TactiBraille Glove v2.4 (Right Hand)</div>
+            <div><strong>Serial Number:</strong> TB-GLV-2408-0091</div>
+            <div><strong>MAC Address:</strong> 24:6F:28:AB:D4:12</div>
+            <div><strong>Firmware Version:</strong> <span id="fwVersionLabel">v2.4.1-esp32</span></div>
+            <div><strong>Haptic Controller:</strong> DRV2605L ERM/LRA (I2C Bus 0x5A)</div>
+          </div>
+
+          <button id="btnFirmwareUpdate" class="btn-secondary">
+            ⚡ Check & Install Firmware Update
+          </button>
+        </div>
+
+        <!-- 6-Motor Calibration Sliders -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i>⚙️</i> Tactile Motor PWM Calibration</h2>
+            <button id="saveCalibrationBtn" class="btn-primary">💾 Save Calibration</button>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-secondary);">
+            Individually calibrate PWM intensity offset for each vibration actuator to compensate for finger skin sensitivity variations.
+          </p>
+
+          <div class="calibration-motors-list">
+            <!-- M1 -->
+            <div class="motor-calibration-row">
+              <div>
+                <strong>Motor M1 (Dot 1)</strong>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Index Fingertip (170Hz)</div>
+              </div>
+              <input type="range" id="calM1" min="30" max="120" value="100" style="width: 140px;">
+              <span id="calValM1" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--tactile-active); width: 45px;">100%</span>
+            </div>
+            <!-- M2 -->
+            <div class="motor-calibration-row">
+              <div>
+                <strong>Motor M2 (Dot 2)</strong>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Index Middle (185Hz)</div>
+              </div>
+              <input type="range" id="calM2" min="30" max="120" value="100" style="width: 140px;">
+              <span id="calValM2" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--tactile-active); width: 45px;">100%</span>
+            </div>
+            <!-- M3 -->
+            <div class="motor-calibration-row">
+              <div>
+                <strong>Motor M3 (Dot 3)</strong>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Index Base (200Hz)</div>
+              </div>
+              <input type="range" id="calM3" min="30" max="120" value="100" style="width: 140px;">
+              <span id="calValM3" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--tactile-active); width: 45px;">100%</span>
+            </div>
+            <!-- M4 -->
+            <div class="motor-calibration-row">
+              <div>
+                <strong>Motor M4 (Dot 4)</strong>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Middle Fingertip (215Hz)</div>
+              </div>
+              <input type="range" id="calM4" min="30" max="120" value="100" style="width: 140px;">
+              <span id="calValM4" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--tactile-active); width: 45px;">100%</span>
+            </div>
+            <!-- M5 -->
+            <div class="motor-calibration-row">
+              <div>
+                <strong>Motor M5 (Dot 5)</strong>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Middle Middle (230Hz)</div>
+              </div>
+              <input type="range" id="calM5" min="30" max="120" value="100" style="width: 140px;">
+              <span id="calValM5" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--tactile-active); width: 45px;">100%</span>
+            </div>
+            <!-- M6 -->
+            <div class="motor-calibration-row">
+              <div>
+                <strong>Motor M6 (Dot 6)</strong>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Middle Base (245Hz)</div>
+              </div>
+              <input type="range" id="calM6" min="30" max="120" value="100" style="width: 140px;">
+              <span id="calValM6" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--tactile-active); width: 45px;">100%</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         TAB 4: HAPTIC PATTERN STUDIO
+         ========================================================================== -->
+    <div id="tab-studio" class="tab-content-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i>✨</i> Interactive Haptic Sequencer & Pattern Studio</h2>
+          <div style="display: flex; gap: 8px;">
+            <button id="btnPlayStudioPattern" class="btn-primary">▶️ Play Pattern</button>
+            <button id="btnSaveStudioPattern" class="btn-secondary">💾 Save to Cloud Presets</button>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">
+          Compose custom multi-step tactile vibration chords across the 6 glove actuators. Click grid steps to toggle dots on or off.
+        </p>
+
+        <!-- 6x8 Matrix Sequencer -->
+        <div class="studio-matrix-container">
+          <div style="display: grid; grid-template-columns: 80px repeat(8, 1fr); gap: 8px; text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--text-muted);">
+            <div>ACTUATOR</div>
+            <div>STEP 1</div><div>STEP 2</div><div>STEP 3</div><div>STEP 4</div>
+            <div>STEP 5</div><div>STEP 6</div><div>STEP 7</div><div>STEP 8</div>
+          </div>
+
+          <!-- Rows for M1 to M6 -->
+          <div id="matrixRowsContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <label style="font-size: 0.82rem; font-weight: 600;">Pattern Title:</label>
+            <input type="text" id="studioPatternTitle" class="search-input" value="Custom Tactile Buzz #1" style="min-width: 200px;">
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <label style="font-size: 0.82rem; font-weight: 600;">Step Timing:</label>
+            <select id="studioStepTiming" class="theme-dropdown">
+              <option value="250">250 ms (Fast Alert)</option>
+              <option value="400" selected>400 ms (Standard)</option>
+              <option value="600">600 ms (Gentle Rhythm)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Saved Presets Grid -->
+        <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+          <h3 style="font-size: 0.95rem; font-weight: 700;">Saved Haptic Cloud Presets</h3>
+          <div id="studioPresetsGrid" class="presets-card-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         TAB 5: TWO-WAY DEAFBLIND LIVE MESSENGER
+         ========================================================================== -->
+    <div id="tab-messenger" class="tab-content-panel">
+      <div class="messenger-container">
+        
+        <!-- Live Chat Stream -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i>💬</i> Live Two-Way Conversation Channel</h2>
+            <span class="badge badge-ws">WebSocket Live</span>
+          </div>
+
+          <div id="chatHistoryBox" class="chat-history-box">
+            <!-- Dynamically populated messages -->
+          </div>
+
+          <!-- Sighted User Text Input Bar -->
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="chatTextInput" class="search-input" placeholder="Type message for deafblind glove wearer..." style="flex: 1;">
+            <button id="btnSendChatMessage" class="btn-primary">Send & Actuate Glove</button>
+          </div>
+        </div>
+
+        <!-- Deafblind Glove Live Input & Tactile Replay -->
+        <div class="card" style="background: linear-gradient(135deg, var(--bg-secondary) 0%, #151d38 100%);">
+          <div class="card-header">
+            <h2 class="card-title" style="color: var(--accent-amber);"><i>✋</i> Deafblind Glove Wearer Response Terminal</h2>
+            <span class="badge badge-amber">Perkins Chord Active</span>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-secondary);">
+            Responses typed on the glove switches are decoded in real-time, broadcast to the companion's screen, and read aloud using Text-to-Speech.
+          </p>
+
+          <div style="background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="font-size: 0.78rem; color: var(--text-secondary);">Current Incoming Message Haptic Buffer:</div>
+            <div id="messengerHapticBuffer" style="font-size: 1.1rem; color: var(--tactile-active); font-family: var(--font-mono); min-height: 32px;">
+              Ready for transmission...
+            </div>
+            <button id="btnReplayIncomingHaptic" class="btn-secondary" style="align-self: flex-start;">
+              ⚡ Replay Message Haptics on Glove
+            </button>
+          </div>
+
+          <div style="background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="font-size: 0.78rem; color: var(--text-secondary);">Glove Wearer Reply Transcript:</div>
+            <div id="messengerGloveReply" style="font-size: 1.15rem; font-weight: 700; color: #fff; min-height: 40px;">
+              <span style="color: var(--text-muted); font-style: italic;">Type using Perkins keys below or on simulator...</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="btnSendGloveReply" class="btn-primary" style="background: linear-gradient(135deg, var(--accent-amber), #ff8800);">
+                📤 Send Glove Reply to Chat
+              </button>
+              <button id="btnClearGloveReply" class="btn-secondary">🗑️ Clear</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         TAB 6: USER PREFERENCES & SETTINGS
+         ========================================================================== -->
+    <div id="tab-settings" class="tab-content-panel">
+      <div class="card" style="max-width: 800px; margin: 0 auto; width: 100%;">
+        <div class="card-header">
+          <h2 class="card-title"><i>⚙️</i> User Profile & Accessibility Preferences</h2>
+          <button id="btnSaveUserSettings" class="btn-primary">💾 Save Settings</button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">Wearer Display Name:</label>
+              <input type="text" id="prefUserName" class="search-input" value="Alex Rivera">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">Account Email:</label>
+              <input type="email" id="prefUserEmail" class="search-input" value="alex.rivera@tactibraille.org">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">Preferred Reading Speed:</label>
+              <select id="prefSpeedWpm" class="theme-dropdown">
+                <option value="15">Beginner (15 WPM / 800ms)</option>
+                <option value="27" selected>Standard (27 WPM / 450ms)</option>
+                <option value="55">Expert (55 WPM / 220ms)</option>
+              </select>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">Braille Translation Mode:</label>
+              <select id="prefBrailleGrade" class="theme-dropdown">
+                <option value="Grade 1" selected>Grade 1 (Uncontracted Letter-by-Letter)</option>
+                <option value="Grade 2">Grade 2 (Contracted Braille)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-primary); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 600;">Tactile Acoustic Audio Buzz Feedback</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Play synthesized ERM/LRA resonant motor frequencies through speakers for sighted companions.</div>
+            </div>
+            <input type="checkbox" id="prefAudioToggle" checked style="width: 20px; height: 20px; cursor: pointer;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

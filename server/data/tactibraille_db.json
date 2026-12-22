@@ -1,0 +1,320 @@
+{
+  "users": [
+    {
+      "id": "usr_default_01",
+      "username": "deafblind_user",
+      "name": "Alex Rivera",
+      "email": "alex.rivera@tactibraille.org",
+      "role": "wearer",
+      "speedWpm": 27,
+      "intervalMs": 450,
+      "intensity": 100,
+      "theme": "cyan",
+      "audioFeedback": true,
+      "brailleGrade": "Grade 1",
+      "createdAt": "2026-08-30T11:47:52.089Z"
+    }
+  ],
+  "devices": [
+    {
+      "id": "dev_glove_001",
+      "userId": "usr_default_01",
+      "deviceName": "TactiBraille Glove v2.4 (Right Hand)",
+      "serialNumber": "TB-GLV-2408-0091",
+      "macAddress": "24:6F:28:AB:D4:12",
+      "firmwareVersion": "v2.4.2-esp32",
+      "protocol": "ESP-NOW / BLE 5.2",
+      "hapticDriver": "DRV2605L (I2C 0x5A)",
+      "status": "connected",
+      "batteryLevel": 94,
+      "batteryVoltage": 3.92,
+      "temperatureC": 31.4,
+      "calibration": {
+        "M1": 100,
+        "M2": 100,
+        "M3": 100,
+        "M4": 100,
+        "M5": 100,
+        "M6": 100
+      },
+      "lastSeen": "2026-12-22T05:52:39.541Z"
+    }
+  ],
+  "translationHistory": [
+    {
+      "id": "tx_log_001",
+      "userId": "usr_default_01",
+      "deviceId": "dev_glove_001",
+      "feedType": "speech",
+      "inputText": "Hello, welcome to TactiBraille!",
+      "charCount": 32,
+      "durationMs": 14400,
+      "brailleUnicode": "⠠⠓⠑⠇⠇⠕⠂⠀⠺⠑⠇⠉⠕⠍⠑⠀⠞⠕⠀⠠⠞⠁⠉⠞⠊⠠⠃⠗⠁⠊⠇⠇⠑⠖",
+      "frameData": [
+        {
+          "char": "H",
+          "dots": [
+            1,
+            2,
+            5
+          ],
+          "glyph": "⠓",
+          "hex": "[0xAA 0x01 0x13]"
+        },
+        {
+          "char": "e",
+          "dots": [
+            1,
+            5
+          ],
+          "glyph": "⠑",
+          "hex": "[0xAA 0x01 0x11]"
+        },
+        {
+          "char": "l",
+          "dots": [
+            1,
+            2,
+            3
+          ],
+          "glyph": "⠇",
+          "hex": "[0xAA 0x01 0x07]"
+        },
+        {
+          "char": "l",
+          "dots": [
+            1,
+            2,
+            3
+          ],
+          "glyph": "⠇",
+          "hex": "[0xAA 0x01 0x07]"
+        },
+        {
+          "char": "o",
+          "dots": [
+            1,
+            3,
+            5
+          ],
+          "glyph": "⠕",
+          "hex": "[0xAA 0x01 0x15]"
+        }
+      ],
+      "createdAt": "2026-08-30T10:47:52.102Z"
+    },
+    {
+      "id": "tx_log_002",
+      "userId": "usr_default_01",
+      "deviceId": "dev_glove_001",
+      "feedType": "notifications",
+      "inputText": "Alarm: Take daily vitamins at 18:00",
+      "charCount": 35,
+      "durationMs": 15750,
+      "brailleUnicode": "⠠⠁⠇⠁⠗⠍⠒⠀⠠⠞⠁⠅⠑⠀⠙⠁⠊⠇⠽⠀⠧⠊⠞⠁⠍⠊⠝⠎⠀⠁⠞⠀⠼⠁⠓⠒⠚⠚",
+      "frameData": [
+        {
+          "char": "A",
+          "dots": [
+            1
+          ],
+          "glyph": "⠁",
+          "hex": "[0xAA 0x01 0x01]"
+        },
+        {
+          "char": "l",
+          "dots": [
+            1,
+            2,
+            3
+          ],
+          "glyph": "⠇",
+          "hex": "[0xAA 0x01 0x07]"
+        }
+      ],
+      "createdAt": "2026-08-30T09:47:52.102Z"
+    },
+    {
+      "id": "tx_log_003",
+      "userId": "usr_default_01",
+      "deviceId": "dev_glove_001",
+      "feedType": "books",
+      "inputText": "The best things in the world must be felt with the heart.",
+      "charCount": 57,
+      "durationMs": 25650,
+      "brailleUnicode": "⠠⠞⠓⠑⠀⠃⠑⠎⠞⠀⠞⠓⠊⠝⠛⠎⠀⠔⠀⠮⠀⠺⠕⠗⠇⠙⠀⠍⠥⠎⠞⠀⠃⠑⠀⠋⠑⠇⠞⠀⠾⠀⠮⠀⠓⠑⠁⠗⠞⠲",
+      "frameData": [],
+      "createdAt": "2026-08-29T11:47:52.102Z"
+    }
+  ],
+  "hapticPresets": [
+    {
+      "id": "preset_001",
+      "userId": "usr_default_01",
+      "title": "Gentle Reading Pulse",
+      "description": "Low-amplitude smooth ERM vibrations ideal for prolonged book reading.",
+      "intensity": 60,
+      "intervalMs": 550,
+      "pulseDuty": 0.7,
+      "isBuiltin": true,
+      "dotsSequence": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          4,
+          5
+        ]
+      ],
+      "createdAt": "2026-08-30T11:47:52.102Z"
+    },
+    {
+      "id": "preset_002",
+      "userId": "usr_default_01",
+      "title": "High-Alert Emergency Buzz",
+      "description": "Maximum vibration PWM duty cycle with rapid bursts for warnings.",
+      "intensity": 100,
+      "intervalMs": 220,
+      "pulseDuty": 0.85,
+      "isBuiltin": true,
+      "dotsSequence": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "createdAt": "2026-08-30T11:47:52.102Z"
+    },
+    {
+      "id": "preset_003",
+      "userId": "usr_default_01",
+      "title": "Conversational Fast Pace",
+      "description": "Optimal speed setting for fluent real-time speech transcription.",
+      "intensity": 85,
+      "intervalMs": 350,
+      "pulseDuty": 0.75,
+      "isBuiltin": true,
+      "dotsSequence": [
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          4,
+          5
+        ]
+      ],
+      "createdAt": "2026-08-30T11:47:52.102Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg_001",
+      "sender": "sighted_companion",
+      "senderName": "Sarah (Caregiver)",
+      "recipient": "deafblind_user",
+      "text": "Good morning Alex! Are you ready for breakfast?",
+      "channel": "live_speech",
+      "timestamp": "2026-08-30T11:17:52.102Z"
+    },
+    {
+      "id": "msg_002",
+      "sender": "deafblind_user",
+      "senderName": "Alex Rivera (Glove)",
+      "recipient": "sighted_companion",
+      "text": "yes thank you coffee please",
+      "brailleChords": [
+        "⠽",
+        "⠑",
+        "⠎",
+        "⠀",
+        "⠞",
+        "⠓",
+        "⠁",
+        "⠝",
+        "⠅",
+        "⠀",
+        "⠽",
+        "⠕",
+        "⠥"
+      ],
+      "channel": "glove_input",
+      "timestamp": "2026-08-30T11:22:52.102Z"
+    },
+    {
+      "id": "msg_003",
+      "sender": "sighted_companion",
+      "senderName": "Sarah (Caregiver)",
+      "recipient": "deafblind_user",
+      "text": "Coffee is ready. I put it on the dining table.",
+      "channel": "live_speech",
+      "timestamp": "2026-08-30T11:27:52.102Z"
+    },
+    {
+      "id": "msg_1797867707600",
+      "sender": "sighted_companion",
+      "senderName": "Sarah (Caregiver)",
+      "recipient": "deafblind_user",
+      "text": "hi",
+      "brailleChords": [],
+      "channel": "realtime_ws",
+      "timestamp": "2026-12-21T15:41:47.601Z"
+    },
+    {
+      "id": "msg_1797867715678",
+      "sender": "sighted_companion",
+      "senderName": "Sarah (Caregiver)",
+      "recipient": "deafblind_user",
+      "text": "hello",
+      "brailleChords": [],
+      "channel": "realtime_ws",
+      "timestamp": "2026-12-21T15:41:55.678Z"
+    },
+    {
+      "id": "msg_1797867847367",
+      "sender": "sighted_companion",
+      "senderName": "Sarah (Caregiver)",
+      "recipient": "deafblind_user",
+      "text": "hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+      "brailleChords": [],
+      "channel": "realtime_ws",
+      "timestamp": "2026-12-21T15:44:07.367Z"
+    },
+    {
+      "id": "msg_1797919639427",
+      "sender": "sighted_companion",
+      "senderName": "Sarah (Caregiver)",
+      "recipient": "deafblind_user",
+      "text": "c",
+      "brailleChords": [],
+      "channel": "realtime_ws",
+      "timestamp": "2026-12-22T06:07:19.427Z"
+    }
+  ]
+}

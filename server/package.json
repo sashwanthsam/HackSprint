@@ -1,0 +1,28 @@
+{
+  "name": "tactibraille-cloud-hub",
+  "version": "1.0.0",
+  "description": "Full-Stack Backend and Cloud Device Hub for TactiBraille Wearable Glove Platform",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  },
+  "keywords": [
+    "tactile",
+    "braille",
+    "accessibility",
+    "deafblind",
+    "esp32",
+    "haptics",
+    "websocket",
+    "iot"
+  ],
+  "author": "TactiBraille Team",
+  "license": "MIT"
+}
